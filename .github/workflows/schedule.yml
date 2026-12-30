@@ -1,0 +1,35 @@
+name: schedule
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "morning / evening / reminder / check"
+        default: "morning"
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python tpu_schedule.py
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ICS_URL: ${{ secrets.ICS_URL }}
+          MODE: ${{ github.event.inputs.mode }}
+      - name: Сохранить слепок расписания
+        if: github.event.inputs.mode == 'check'
+        run: |
+          if [ -f schedule_snapshot.json ] && [ -n "$(git status --porcelain schedule_snapshot.json)" ]; then
+            git config user.name "schedule-bot"
+            git config user.email "schedule-bot@users.noreply.github.com"
+            git add schedule_snapshot.json
+            git commit -m "Обновление слепка расписания"
+            git push
+          fi

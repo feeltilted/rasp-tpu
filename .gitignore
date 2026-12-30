@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env
+*.ics
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# schedule_snapshot.json намеренно НЕ добавлен в .gitignore:
+# режим check коммитит его в репозиторий, чтобы отслеживать изменения расписания.
